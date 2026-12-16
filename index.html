@@ -69,9 +69,10 @@ section{max-width:1100px;margin:0 auto;padding:50px 20px}
 
 /* ===== 评估工具 ===== */
 .tool-wrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 30px;max-width:860px;margin:0 auto}
-.scale-switch{display:flex;justify-content:center;gap:0;margin-bottom:28px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:fit-content;margin-left:auto;margin-right:auto}
+.scale-switch{display:flex;justify-content:center;gap:0;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:fit-content;margin-left:auto;margin-right:auto}
 .scale-switch button{padding:10px 26px;border:none;background:transparent;font-family:inherit;font-size:1rem;cursor:pointer;color:var(--gray);transition:.2s}
 .scale-switch button.active{background:var(--gold);color:#fff}
+.scale-note{text-align:center;font-size:.88rem;color:var(--gray);margin-bottom:22px}
 .dim-block{margin-bottom:26px}
 .dim-block>h4{font-size:1.12rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
 .dim-block>h4 .d-icon{font-size:1.3rem}
@@ -100,6 +101,16 @@ section{max-width:1100px;margin:0 auto;padding:50px 20px}
 .dim-scores .ds{text-align:center}
 .dim-scores .ds .n{font-size:1.4rem;font-weight:700;color:var(--gold-d)}
 .dim-scores .ds .l{font-size:.85rem;color:var(--gray)}
+
+/* ===== 雷达图 ===== */
+.radar-wrap{position:relative;width:100%;max-width:460px;margin:26px auto 0}
+.radar-wrap svg{width:100%;height:auto;display:block}
+.radar-tip{position:absolute;pointer-events:none;background:rgba(26,26,26,.92);color:#fff;padding:8px 12px;border-radius:8px;font-size:.82rem;line-height:1.5;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .15s;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.radar-tip.show{opacity:1}
+.radar-tip .t-name{font-weight:700;color:var(--gold-l)}
+.radar-tip .t-score{color:#fff}
+.radar-legend{text-align:center;font-size:.82rem;color:var(--gray);margin-top:8px}
+
 .warn-box{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--red-l);color:var(--red);font-size:.9rem;display:none}
 .advice-box{margin-top:14px;padding:14px 18px;border-radius:10px;background:var(--green-l);color:var(--green);font-size:.9rem;text-align:left;max-width:620px;margin-left:auto;margin-right:auto;display:none}
 .btn{display:inline-block;margin-top:20px;padding:10px 30px;border:none;border-radius:10px;background:var(--gold);color:#fff;font-family:inherit;font-size:1rem;cursor:pointer;transition:.2s}
@@ -169,8 +180,8 @@ footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
   <p class="motto">「君子喻于义，小人喻于利。」—— 《论语·里仁》</p>
   <div class="badge-row">
     <div class="badge">定量 <b>100 / 150 分</b> 双量表</div>
+    <div class="badge"><b>20 / 30 题</b> 逐题打分</div>
     <div class="badge">定性 <b>三 / 五</b> 种类别</div>
-    <div class="badge">普通人 <b>可上手</b></div>
     <div class="badge">历史典型 <b>可对照</b></div>
   </div>
 </header>
@@ -237,18 +248,18 @@ footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
       </div>
       <div class="hist-card">
         <h4>魏忠贤 <span class="pill pill-xiaoren">小人·著</span></h4>
-        <p>目不识丁而掌东厂，遍建生祠颂圣声遍天下。阿谂权贵、残害忠良，言语极尽媚态，行为祸国殃民。</p>
+        <p>目不识丁而掌东厂，遍建生祠颂圣声遍天下。阿谀权贵、残害忠良，言语极尽媚态，行为祸国殃民。</p>
         <p class="quote">「五虎五彪」——言美而行秽的极致。</p>
       </div>
       <div class="hist-card">
         <h4>祢衡 <span class="pill pill-kuang">狂士</span></h4>
         <p>才气无双而性气凌人，当众辱骂曹操、黄祖，裸身击鼓。有进取之志，无涵养之功，才高招损。</p>
-        <p class="quote">「孔融_age让于祢衡——狂者进取，狷者有所不为。」</p>
+        <p class="quote">「狂者进取，狷者有所不为。」—— 《论语·子路》</p>
       </div>
       <div class="hist-card">
         <h4>乡愿（画像） <span class="pill pill-junzi">乡愿·近君子</span></h4>
         <p>处处讨好，不得罪人，同流合污而自鸣清高。似君子而非君子，「乡愿之德，贼夫德也」。</p>
-        <p class="quote">「何以刃？其似而非也。」——孔子斥原壤</p>
+        <p class="quote">「德之贼也」—— 《论语·阳货》</p>
       </div>
     </div>
   </div>
@@ -261,22 +272,28 @@ footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
 
   <div class="tool-wrap">
     <div class="scale-switch">
-      <button id="btn100" class="active" onclick="switchScale(100)">标准版 · 100 分</button>
-      <button id="btn150" onclick="switchScale(150)">进阶版 · 150 分</button>
+      <button id="btn100" class="active" onclick="switchScale(100)">标准版 · 100 分 · 20 题</button>
+      <button id="btn150" onclick="switchScale(150)">进阶版 · 150 分 · 30 题</button>
     </div>
-    <p style="text-align:center;font-size:.9rem;color:var(--gray);margin-bottom:20px">
-      每题 1–5 分：1=几乎从不 · 2=很少 · 3=有时 · 4=经常 · 5=总是
-    </p>
+    <p class="scale-note" id="scaleNote">标准版：20 题 × 1–5 分，总分换算为 100 分制。每题：1=几乎从不 · 2=很少 · 3=有时 · 4=经常 · 5=总是</p>
 
     <div id="qContainer"></div>
 
     <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
-    <p class="progress-text" id="progText">已完成 0 / 12 题</p>
+    <p class="progress-text" id="progText">已完成 0 / 20 题</p>
 
     <div class="result-panel" id="resultPanel" style="display:none">
-      <div class="score-big"><span id="scoreNum">0</span><small> / <span id="scoreMax">60</span> 分</small></div>
+      <div class="score-big"><span id="scoreNum">0</span><small> / <span id="scoreMax">100</span> 分</small></div>
       <div class="level-badge" id="levelBadge"></div>
       <p class="result-desc" id="resultDesc"></p>
+
+      <!-- 雷达图 -->
+      <div class="radar-wrap" id="radarWrap">
+        <svg id="radarSvg" viewBox="0 0 460 400" role="img" aria-label="三维度雷达图"></svg>
+        <div class="radar-tip" id="radarTip"></div>
+      </div>
+      <p class="radar-legend">鼠标悬停在顶点或数据点上，查看各指标名称与得分</p>
+
       <div class="dim-scores">
         <div class="ds"><div class="n" id="dsA">-</div><div class="l">怎么想</div></div>
         <div class="ds"><div class="n" id="dsB">-</div><div class="l">怎么说</div></div>
@@ -303,7 +320,7 @@ footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
       <tr><td>25 – 39</td><td><span class="pill pill-xiaoren">小人（微）</span></td><td>私心重，言行多有亏欠</td></tr>
       <tr><td>0 – 24</td><td><span class="pill pill-xiaoren">小人（著）</span></td><td>意念、言语、行为俱失，当痛下针砭</td></tr>
     </table>
-    <p class="table-note">150 分制：上表分数 ×1.5 即得对应区间（如 85 分 → 128 分）。维度短板规则：任一维度低于该维度满分 40%，最高只能评为「乡愿」。</p>
+    <p class="table-note">150 分制：上表分数 ×1.5 即得对应区间（如 85 分 → 128 分）。维度短板规则：任一维度平均低于 2 分，最高只能评为「乡愿」。</p>
   </div>
 </section>
 
@@ -386,45 +403,94 @@ footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
 </footer>
 
 <script>
-/* ================= 定量评估 ================= */
-const DIMS = {
-  A: { icon: '🧠', name: '怎么想 · 意念', hint: '心中的念头：公义还是私欲？', qs: [
-    { t: '遇到利益分配时，首先考虑公义还是私利', d: '1分=总是先算计自己多得 · 5分=总是先想是否公平合理' },
-    { t: '看到别人成功时，内心真实感受', d: '1分=嫉妒不甘甚至希望其失败 · 5分=由衷高兴并愿意学习' },
-    { t: '独处无人看见时，是否仍约束自己的念头', d: '1分=放纵杂念怨天尤人 · 5分=人前人后一个样，慎独' },
-    { t: '对曾经伤害过自己的人，内心态度', d: '1分=记恨盼其倒霉 · 5分=释怀或至少不诅咒' }
-  ]},
-  B: { icon: '🗣️', name: '怎么说 · 言语', hint: '口中的话语：诚实还是虚伪？', qs: [
-    { t: '说错话或做错事被指出时', d: '1分=强辩找借口迁怒他人 · 5分=坦然承认并改正' },
-    { t: '背后谈论他人时', d: '1分=议论长短传闲话贬低 · 5分=不议人非，维护他人名誉' },
-    { t: '对承诺过的事情', d: '1分=轻易许诺常反悔 · 5分=谨慎许诺、言出必行' },
-    { t: '表达不同意见时', d: '1分=讽刺攻击人身评价 · 5分=对事不对人，温和坚定' }
-  ]},
-  C: { icon: '🤲', name: '怎么做 · 行为', hint: '手上的行动：道义还是利益？', qs: [
-    { t: '发现别人犯错（如同事失误、朋友走偏）', d: '1分=视而不见或落井下石 · 5分=视情况善意提醒或默默承担' },
-    { t: '面对超出自己能力的正当求助', d: '1分=能躲就躲怕惹麻烦 · 5分=量力而行，尽力相助' },
-    { t: '做的事情对自己不利但正确时', d: '1分=放弃找理由 · 5分=坚持做对的事' },
-    { t: '长期习惯（守时、整洁、锻炼、学习）', d: '1分=三分钟热度随环境改变 · 5分=久久为功，有恒常有' }
-  ]}
+/* ================= 题项数据 ================= */
+/* 标准版 20 题：每维度 6 题 + 综合 2 题；进阶版 30 题：每维度 8 题 + 综合 6 题 */
+/* 计分：每题 1–5 分，总分 ÷ 题数 ÷ 5 × 100 得 100 分制，再 ×1.5 得 150 分制 */
+
+const DIM_META = {
+  A: { icon: '🧠', name: '怎么想 · 意念', hint: '心中的念头：公义还是私欲？' },
+  B: { icon: '🗣️', name: '怎么说 · 言语', hint: '口中的话语：诚实还是虚伪？' },
+  C: { icon: '🤲', name: '怎么做 · 行为', hint: '手上的行动：道义还是利益？' },
+  X: { icon: '⚖️', name: '综合贯通', hint: '意念、言语、行为三者是否一致？' }
 };
 
-/* 进阶版情境题（150 分制附加） */
-const ADV = {
-  A: { t: '金钱与诚信冲突时（如说真话会损失利益）', d: '1分=选择隐瞒 · 5分=宁可受损也守诚信' },
-  B: { t: '权力或权威面前，是否敢说真话', d: '1分=迎合附和 · 5分=委婉但坚持真理' },
-  C: { t: '公共利益与个人便利冲突时（如排队、环保、规则）', d: '1分=只顾自己方便 · 5分=带头维护公义' }
+/* 标准版题项（20 题） */
+const Q100 = {
+  A: [
+    { t: '遇到利益分配时，首先考虑公义还是私利', d: '1=总是先算计自己多得 · 5=总是先想是否公平合理' },
+    { t: '看到别人成功时，内心真实感受', d: '1=嫉妒不甘甚至希望其失败 · 5=由衷高兴并愿意学习' },
+    { t: '独处无人看见时，是否仍约束自己的念头', d: '1=放纵杂念怨天尤人 · 5=人前人后一个样，慎独' },
+    { t: '对曾经伤害过自己的人，内心态度', d: '1=记恨盼其倒霉 · 5=释怀或至少不诅咒' },
+    { t: '面对权威或强者时，内心是否保持正直', d: '1=迎合附和丧失原则 · 5=不卑不亢守其正直' },
+    { t: '想到未来目标时，动机是为何', d: '1=只为名利攀比 · 5=为成长与利他' }
+  ],
+  B: [
+    { t: '说错话或做错事被指出时', d: '1=强辩找借口迁怒他人 · 5=坦然承认并改正' },
+    { t: '背后谈论他人时', d: '1=议论长短传闲话贬低 · 5=不议人非，维护他人名誉' },
+    { t: '对承诺过的事情', d: '1=轻易许诺常反悔 · 5=谨慎许诺、言出必行' },
+    { t: '表达不同意见时', d: '1=讽刺攻击人身评价 · 5=对事不对人，温和坚定' },
+    { t: '听到对自己不利的谣言时', d: '1=添油加醋传播 · 5=不轻信、不传播、求证' },
+    { t: '拒绝别人不合理要求时', d: '1=不敢拒绝或含糊其辞 · 5=温和而明确地拒绝' }
+  ],
+  C: [
+    { t: '发现别人犯错（如同事失误、朋友走偏）', d: '1=视而不见或落井下石 · 5=视情况善意提醒或默默承担' },
+    { t: '面对超出自己能力的正当求助', d: '1=能躲就躲怕惹麻烦 · 5=量力而行，尽力相助' },
+    { t: '做的事情对自己不利但正确时', d: '1=放弃找理由 · 5=坚持做对的事' },
+    { t: '长期习惯（守时、整洁、锻炼、学习）', d: '1=三分钟热度随环境改变 · 5=久久为功，有恒常有' },
+    { t: '公共场合规则（排队、红灯、垃圾分类）', d: '1=钻空图方便 · 5=自觉遵守并提醒他人' },
+    { t: '对弱者（老幼病残、服务人员）的态度与行动', d: '1=忽视或颐指气使 · 5=尊重并主动帮助' }
+  ],
+  X: [
+    { t: '自己说过的话与自己做的事是否一致', d: '1=言行分裂两套标准 · 5=言行一致表里如一' },
+    { t: '明知正确但无人支持时，是否坚持', d: '1=随大流放弃 · 5=虽孤犹守，信其必对' }
+  ]
 };
 
-let answers = {};   // {A1:3, B2:4, ...}
+/* 进阶版附加题（10 题，与标准版合计 30 题）：更细的情境与更高要求 */
+const Q150_EXTRA = {
+  A: [
+    { t: '金钱与诚信冲突时（如说真话会损失利益）', d: '1=选择隐瞒 · 5=宁可受损也守诚信' },
+    { t: '掌握他人秘密或把柄时，内心是否起心动念', d: '1=想过要挟或利用 · 5=从未想过，守口如瓶' }
+  ],
+  B: [
+    { t: '权力或权威面前，是否敢说真话', d: '1=迎合附和 · 5=委婉但坚持真理' },
+    { t: '情绪激动时，说出的话是否仍保有分寸', d: '1=口不择言伤人 · 5=再怒不言恶语' }
+  ],
+  C: [
+    { t: '公共利益与个人便利冲突时（排队、环保、规则）', d: '1=只顾自己方便 · 5=带头维护公义' },
+    { t: '别人不理解甚至误解自己的善行时', d: '1=后悔收起善意 · 5=但行好事莫问前程' }
+  ],
+  X: [
+    { t: '顺境得意时，是否仍 humble 自省', d: '1=得意忘形膨胀 · 5=越顺利越谨慎自省' },
+    { t: '逆境失意时，是否仍守规矩行正道', d: '1=破罐破摔走捷径 · 5=穷且益坚，不坠青云之志' },
+    { t: '犯错之后，是否主动补救而非掩盖', d: '1=掩盖推责 · 5=主动承认、补救、复盘' },
+    { t: '长期无人监督的方向（公益、学习、修身）是否坚持', d: '1=无人知则止 · 5=慎独如初，久久为功' }
+  ]
+};
+
 let scale = 100;
+let answers = {};
+
+function curQuestions() {
+  if (scale === 100) return Q100;
+  /* 进阶版：标准题 + 附加题合并 */
+  const merged = {};
+  for (const k of ['A','B','C','X']) {
+    merged[k] = Q100[k].concat(Q150_EXTRA[k] || []);
+  }
+  return merged;
+}
+
+function totalQs() { return scale === 100 ? 20 : 30; }
 
 function renderQuestions() {
   const c = document.getElementById('qContainer');
+  const qs = curQuestions();
   let html = '';
-  for (const k of ['A','B','C']) {
-    const d = DIMS[k];
-    html += `<div class="dim-block"><h4><span class="d-icon">${d.icon}</span>${d.name}</h4><p class="d-hint">${d.hint}</p>`;
-    d.qs.forEach((q, i) => {
+  for (const k of ['A','B','C','X']) {
+    const m = DIM_META[k];
+    html += `<div class="dim-block"><h4><span class="d-icon">${m.icon}</span>${m.name}</h4><p class="d-hint">${m.hint}</p>`;
+    qs[k].forEach((q, i) => {
       const id = k + (i + 1);
       html += `<div class="q-item">
         <p class="q-text"><span class="q-no">${id}</span>${q.t}</p>
@@ -435,101 +501,201 @@ function renderQuestions() {
       }
       html += `</div></div>`;
     });
-    /* 进阶版附加题 */
-    if (scale === 150) {
-      const a = ADV[k];
-      html += `<div class="q-item">
-        <p class="q-text"><span class="q-no">${k}5</span>${a.t}</p>
-        <p class="q-desc">${a.d}</p>
-        <div class="opts">`;
-      for (let s = 1; s <= 5; s++) {
-        html += `<button class="opt-btn" data-id="${k}5" data-v="${s}" onclick="pick(this)">${s}分</button>`;
-      }
-      html += `</div></div>`;
-    }
     html += `</div>`;
   }
   c.innerHTML = html;
   answers = {};
   updateProgress();
   hideResult();
+  document.getElementById('scaleNote').textContent = scale === 100
+    ? '标准版：20 题 × 1–5 分，总分换算为 100 分制。每题：1=几乎从不 · 2=很少 · 3=有时 · 4=经常 · 5=总是'
+    : '进阶版：30 题 × 1–5 分，总分换算为 150 分制。情境更深入，要求更高。每题：1=几乎从不 · 2=很少 · 3=有时 · 4=经常 · 5=总是';
 }
 
 function pick(btn) {
   const id = btn.dataset.id, v = btn.dataset.v;
   answers[id] = parseInt(v);
-  /* 同题其他按钮取消选中 */
-  document.querySelectorAll(`.opt-btn[data-id="${id}"]`).forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.opt-btn[data-id="' + id + '"]').forEach(b => b.classList.remove('sel'));
   btn.classList.add('sel');
   updateProgress();
 }
 
-function totalQs() { return scale === 150 ? 15 : 12; }
-
 function updateProgress() {
   const done = Object.keys(answers).length, total = totalQs();
   document.getElementById('progFill').style.width = (done / total * 100) + '%';
-  document.getElementById('progText').textContent = `已完成 ${done} / ${total} 题`;
+  document.getElementById('progText').textContent = '已完成 ' + done + ' / ' + total + ' 题';
   const btn = document.getElementById('calcBtn');
   if (done === total) { btn.disabled = false; btn.style.opacity = '1'; }
   else { btn.disabled = true; btn.style.opacity = '.5'; }
 }
 
-function dimScore(k) {
-  let sum = 0, n = 0;
-  const ids = scale === 150 ? [k+'1', k+'2', k+'3', k+'4', k+'5'] : [k+'1', k+'2', k+'3', k+'4'];
-  for (const id of ids) { if (answers[id] !== undefined) { sum += answers[id]; n++; } }
-  return { sum, n, avg: n ? sum / n : 0, full: n * 5 };
+/* 维度得分：按维度前缀聚合 */
+function dimScores() {
+  const out = {};
+  for (const k of ['A','B','C']) {
+    let sum = 0, n = 0;
+    for (const id in answers) {
+      if (id.charAt(0) === k) { sum += answers[id]; n++; }
+    }
+    out[k] = { sum, n, avg: n ? sum / n : 0, full: n * 5 };
+  }
+  /* 综合题计入总分的「贯通」指标，雷达图单独展示 */
+  let xsum = 0, xn = 0;
+  for (const id in answers) {
+    if (id.charAt(0) === 'X') { xsum += answers[id]; xn++; }
+  }
+  out.X = { sum: xsum, n: xn, avg: xn ? xsum / xn : 0, full: xn * 5 };
+  return out;
 }
 
 function calcTotal() {
   let sum = 0, count = 0;
   for (const k in answers) { sum += answers[k]; count++; }
-  return sum;
+  return { sum, count };
 }
-
-function toHundred(raw, total) { return raw / (total * 5) * 100; }
 
 function levelOf(h) {
   if (h >= 85) return { name: '君子（上）', cls: 'lv-junzi', desc: '言行高度一致，念念自觉、言出至诚、行必有果，堪为典范。' };
-  if (h >= 70) return { name: '君子（中）', cls: 'lv-junzi', desc: '大体向善，偶有私心杂念。保持省察，进德修业可期。' };
+  if (h >= 70) return { name: '君子（中）', class: 'lv-junzi', desc: '大体向善，偶有私心杂念。保持省察，进德修业可期。' };
   if (h >= 55) return { name: '乡愿（近君子）', cls: 'lv-mid', desc: '无大恶但缺担当，好好先生作风。当思「乡愿之德，贼夫德也」，培养原则与勇气。' };
   if (h >= 40) return { name: '凡人（可上可下）', cls: 'lv-mid', desc: '善恶参半，随境而转。这是大多数人的常态——修行正因，全在自觉。' };
   if (h >= 25) return { name: '小人（微）', cls: 'lv-xiaoren', desc: '私心较重，言行多有亏欠。当猛省：意念、言语、行为，哪一处先失守？' };
   return { name: '小人（著）', cls: 'lv-xiaoren', desc: '意念、言语、行为俱失。不必绝望——知耻而后勇，放下屠刀，立地成佛。' };
 }
 
+/* ================= 雷达图 ================= */
+const RADAR_INDICES = [
+  { key: 'A', name: '怎么想 · 意念' },
+  { key: 'B', name: '怎么说 · 言语' },
+  { key: 'C', name: '怎么做 · 行为' },
+  { key: 'X', name: '综合贯通' }
+];
+
+function drawRadar(scores) {
+  const svg = document.getElementById('radarSvg');
+  const W = 460, H = 400, cx = W / 2, cy = 195, R = 150;
+  const n = RADAR_INDICES.length;
+  const startAngle = -Math.PI / 2; /* 顶部开始 */
+
+  function pt(i, r) {
+    const a = startAngle + i * 2 * Math.PI / n;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  let html = '';
+  /* 背景网格：5 层 */
+  for (let lv = 5; lv >= 1; lv--) {
+    const r = R * lv / 5;
+    let path = '';
+    for (let i = 0; i < n; i++) {
+      const [x, y] = pt(i, r);
+      path += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    path += 'Z';
+    html += '<path d="' + path + '" fill="' + (lv === 5 ? 'none' : 'rgba(184,134,11,0.04)') + '" stroke="#e5ddd0" stroke-width="1"/>';
+  }
+  /* 轴线 */
+  for (let i = 0; i < n; i++) {
+    const [x, y] = pt(i, R);
+    html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#e5ddd0" stroke-width="1"/>';
+  }
+  /* 刻度标签 */
+  for (let lv = 1; lv <= 5; lv++) {
+    const [x, y] = pt(0, R * lv / 5);
+    html += '<text x="' + (x + 6).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '" font-size="10" fill="#9ca3af">' + lv + '</text>';
+  }
+  /* 数据多边形 */
+  let dataPath = '';
+  const dataPts = [];
+  for (let i = 0; i < n; i++) {
+    const sc = scores[RADAR_INDICES[i].key];
+    const ratio = sc.avg / 5; /* 0–1 */
+    const [x, y] = pt(i, R * ratio);
+    dataPts.push({ x, y, idx: RADAR_INDICES[i], sc });
+    dataPath += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+  }
+  dataPath += 'Z';
+  html += '<path d="' + dataPath + '" fill="rgba(184,134,11,0.25)" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/>';
+
+  /* 顶点（可悬停） */
+  for (let i = 0; i < n; i++) {
+    const p = dataPts[i];
+    html += '<circle class="radar-dot" data-i="' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="7" fill="#b8860b" stroke="#fffdf8" stroke-width="2" style="cursor:pointer"/>';
+  }
+  /* 轴标签 */
+  for (let i = 0; i < n; i++) {
+    const ind = RADAR_INDICES[i];
+    const sc = scores[ind.key];
+    const [x, y] = pt(i, R + 26);
+    let anchor = 'middle';
+    if (x < cx - 10) anchor = 'end';
+    else if (x > cx + 10) anchor = 'anchor-start';
+    html += '<text class="radar-label" data-i="' + i + '" x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="13" fill="#8a6508" text-anchor="' + (anchor === 'anchor-start' ? 'start' : anchor) + '" font-weight="700" style="cursor:pointer">' + ind.name + '</text>';
+    html += '<text x="' + x.toFixed(1) + '" y="' + (y + 20).toFixed(1) + '" font-size="11" fill="#6b7280" text-anchor="' + (anchor === 'anchor-start' ? 'start' : anchor) + '">' + sc.avg.toFixed(1) + ' / 5 分</text>';
+  }
+
+  svg.innerHTML = html;
+
+  /* 悬停提示 */
+  const tip = document.getElementById('radarTip');
+  const wrap = document.getElementById('radarWrap');
+  function showTip(i, evt) {
+    const p = dataPts[i];
+    const ind = p.idx, sc = p.sc;
+    tip.innerHTML = '<div class="t-name">' + ind.name + '</div><div class="t-score">平均得分：' + sc.avg.toFixed(1) + ' / 5</div><div class="t-score">维度总分：' + sc.sum + ' / ' + sc.full + '</div>';
+    /* 定位：相对 wrap 的坐标 */
+    const rect = wrap.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+    const scaleX = svgRect.width / W, scaleY = svgRect.height / H;
+    const px = svgRect.left - rect.left + p.x * scaleX;
+    const py = svgRect.top - rect.top + p.y * scaleY;
+    tip.style.left = px + 'px';
+    tip.style.top = py + 'px';
+    tip.classList.add('show');
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  svg.querySelectorAll('.radar-dot, .radar-label').forEach(el => {
+    el.addEventListener('mouseenter', e => showTip(parseInt(el.dataset.i), e));
+    el.addEventListener('mousemove', e => showTip(parseInt(el.dataset.i), e));
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+
 function calculateScore() {
-  const raw = calcTotal();
-  const h = Math.round(toHundred(raw, totalQs()));
-  const a = dimScore('A'), b = dimScore('B'), c = dimScore('C');
+  const { sum, count } = calcTotal();
+  const h = Math.round(sum / count / 5 * 100); /* 100 分制 */
+  const scores = dimScores();
   const lv = levelOf(h);
 
-  document.getElementById('scoreNum').textContent = h;
+  document.getElementById('scoreNum').textContent = scale === 150 ? Math.round(h * 1.5) : h;
   document.getElementById('scoreMax').textContent = scale === 150 ? '150' : '100';
   const badge = document.getElementById('levelBadge');
   badge.textContent = lv.name;
-  badge.className = 'level-badge ' + lv.cls;
+  badge.className = 'level-badge ' + (lv.cls || lv.class);
   document.getElementById('resultDesc').textContent = lv.desc;
-  document.getElementById('dsA').textContent = `${a.avg.toFixed(1)} / 5`;
-  document.getElementById('dsB').textContent = `${b.avg.toFixed(1)} / 5`;
-  document.getElementById('dsC').textContent = `${c.avg.toFixed(1)} / 5`;
+  document.getElementById('dsA').textContent = scores.A.avg.toFixed(1) + ' / 5';
+  document.getElementById('dsB').textContent = scores.B.avg.toFixed(1) + ' / 5';
+  document.getElementById('dsC').textContent = scores.C.avg.toFixed(1) + ' / 5';
+
+  /* 雷达图 */
+  drawRadar(scores);
 
   /* 维度短板检查：任一维度平均低于 2 分 */
   const short = [];
-  if (a.avg < 2) short.push('意念');
-  if (b.avg < 2) short.push('言语');
-  if (c.avg < 2) short.push('行为');
+  if (scores.A.avg < 2) short.push('意念');
+  if (scores.B.avg < 2) short.push('言语');
+  if (scores.C.avg < 2) short.push('行为');
 
   const warn = document.getElementById('warnBox');
   if (short.length) {
     warn.style.display = 'block';
-    warn.textContent = `⚠ 维度短板警示：「${short.join('、')}」维度低于平均 2 分。无论总分高低，最高只能评为「乡愿」——意念不正而谈君子是伪君子，言语漂亮而行为苟且是两面人。三维度须平衡。`;
+    warn.textContent = '⚠ 维度短板警示：「' + short.join('、') + '」维度低于平均 2 分。无论总分高低，最高只能评为「乡愿」——意念不正而谈君子是伪君子，言语漂亮而行为苟且是两面人。三维度须平衡。';
   } else warn.style.display = 'none';
 
-  /* 改进建议：找最低维度 */
+  /* 改进建议：找最低维度（综合贯通不计入建议） */
   const adv = document.getElementById('adviceBox');
-  const dimsArr = [['怎么想', a.avg], ['怎么说', b.avg], ['怎么做', c.avg]].sort((x, y) => x[1] - y[1]);
+  const dimsArr = [['怎么想', scores.A.avg], ['怎么说', scores.B.avg], ['怎么做', scores.C.avg]].sort((x, y) => x[1] - y[1]);
   const low = dimsArr[0];
   const adviceMap = {
     '怎么想': '建议从「慎独」入手：每日睡前反省三个念头——有没有嫉妒？有没有算计？有没有怨恨？记下最强烈的那个，明日刻意转念。',
@@ -537,14 +703,13 @@ function calculateScore() {
     '怎么做': '建议从「有恒」入手：选一个微小的正确习惯（如守时、整理、每日读一页书），坚持 30 天不中断。行为上的一小步，是意念与言语的一大步。'
   };
   adv.style.display = 'block';
-  adv.innerHTML = `<b>改进建议（最弱维度：${low[0]}，平均 ${low[1].toFixed(1)}/5）</b><br>${adviceMap[low[0]]}`;
+  adv.innerHTML = '<b>改进建议（最弱维度：' + low[0] + '，平均 ' + low[1].toFixed(1) + '/5）</b><br>' + adviceMap[low[0]];
 
   document.getElementById('resultPanel').style.display = 'block';
   document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function hideResult() { document.getElementById('resultPanel').style.display = 'none'; }
-
 function resetQuiz() { renderQuestions(); }
 
 function switchScale(s) {
@@ -562,7 +727,6 @@ function q3Answer(i, val) {
   q3[i] = val;
   document.getElementById('q3y' + i).className = val ? 'sel-yes' : '';
   document.getElementById('q3n' + i).className = val ? '' : 'sel-no';
-  /* 全部作答后给结果 */
   if (q3[1] !== null && q3[2] !== null && q3[3] !== null) {
     const yes = [q3[1], q3[2], q3[3]].filter(Boolean).length;
     const r = document.getElementById('q3Result');
