@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>君子评估模型 — 怎么想 · 怎么说 · 怎么做</title>
+<style>
+:root{
+  --ink:#1a1a1a; --paper:#faf7f2; --card:#fffdf8;
+  --gold:#b8860b; --gold-l:#d4a853; --gold-d:#8a6508;
+  --green:#2e6b4f; --green-l:#e8f3ee;
+  --red:#9b2c2c; --red-l:#fde8e8;
+  --amber:#b7791f; --amber-l:#fef5e7;
+  --gray:#6b7280; --gray-l:#f3f4f6;
+  --line:#e5ddd0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Serif SC","Songti SC","SimSun",serif;background:var(--paper);color:var(--ink);line-height:1.75}
+a{color:var(--gold-d);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ===== 顶部导航 ===== */
+nav{position:sticky;top:0;z-index:100;background:rgba(250,247,242,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.nav-logo{font-size:1.25rem;font-weight:700;color:var(--ink);letter-spacing:2px}
+.nav-logo span{color:var(--gold);margin-right:8px}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links a{padding:6px 14px;border-radius:20px;font-size:.92rem;color:var(--gray);transition:.2s}
+.nav-links a:hover{color:var(--gold-d);background:var(--amber-l);text-decoration:none}
+
+/* ===== 首屏 ===== */
+header{max-width:1100px;margin:0 auto;padding:70px 20px 50px;text-align:center}
+header h1{font-size:2.6rem;letter-spacing:6px;font-weight:700;margin-bottom:14px}
+header h1 em{font-style:normal;color:var(--gold)}
+header .sub{font-size:1.15rem;color:var(--gray);max-width:640px;margin:0 auto 10px}
+header .motto{margin-top:26px;font-size:1.05rem;color:var(--gold-d);letter-spacing:1px}
+.badge-row{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.badge{padding:8px 20px;border:1px solid var(--line);border-radius:24px;background:var(--card);font-size:.95rem;color:var(--gray)}
+.badge b{color:var(--gold-d)}
+
+/* ===== 通用区块 ===== */
+section{max-width:1100px;margin:0 auto;padding:50px 20px}
+.sec-title{text-align:center;margin-bottom:12px;font-size:1.7rem;letter-spacing:3px}
+.sec-sub{text-align:center;color:var(--gray);margin-bottom:40px;font-size:1rem}
+.divider{width:60px;height:3px;background:var(--gold);margin:18px auto 0;border-radius:2px}
+
+/* ===== 三维度卡片 ===== */
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.dim-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 26px;text-align:center;transition:.25s;position:relative;overflow:hidden}
+.dim-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.07);border-color:var(--gold-l)}
+.dim-card .icon{font-size:2.2rem;margin-bottom:14px}
+.dim-card h3{font-size:1.3rem;margin-bottom:6px;letter-spacing:2px}
+.dim-card .q{color:var(--gold-d);font-size:.95rem;margin-bottom:12px}
+.dim-card p{font-size:.93rem;color:var(--gray);text-align:left}
+.dim-card .tags{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tag{font-size:.8rem;padding:3px 12px;border-radius:14px;background:var(--amber-l);color:var(--gold-d)}
+
+/* ===== 历史人物 ===== */
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.hist-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.hist-card h4{font-size:1.1rem;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.hist-card h4 .pill{font-size:.72rem;padding:2px 10px;border-radius:12px;font-weight:400}
+.pill-junzi{background:var(--green-l);color:var(--green)}
+.pill-xiaoren{background:var(--red-l);color:var(--red)}
+.pill-kuang{background:var(--amber-l);color:var(--amber)}
+.hist-card p{font-size:.92rem;color:var(--gray)}
+.hist-card .quote{margin-top:10px;font-size:.9rem;color:var(--gold-d);font-style:italic}
+
+/* ===== 评估工具 ===== */
+.tool-wrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 30px;max-width:860px;margin:0 auto}
+.scale-switch{display:flex;justify-content:center;gap:0;margin-bottom:28px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:fit-content;margin-left:auto;margin-right:auto}
+.scale-switch button{padding:10px 26px;border:none;background:transparent;font-family:inherit;font-size:1rem;cursor:pointer;color:var(--gray);transition:.2s}
+.scale-switch button.active{background:var(--gold);color:#fff}
+.dim-block{margin-bottom:26px}
+.dim-block>h4{font-size:1.12rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.dim-block>h4 .d-icon{font-size:1.3rem}
+.dim-block .d-hint{font-size:.88rem;color:var(--gray);margin-bottom:12px}
+.q-item{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.q-item .q-text{font-size:.97rem;margin-bottom:10px}
+.q-item .q-text .q-no{color:var(--gold);font-weight:700;margin-right:6px}
+.q-item .q-desc{font-size:.83rem;color:var(--gray);margin:-4px 0 10px 0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt-btn{flex:1;min-width:52px;padding:9px 4px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-family:inherit;font-size:.95rem;cursor:pointer;transition:.15s;color:var(--gray);text-align:center}
+.opt-btn:hover{border-color:var(--gold-l);color:var(--gold-d)}
+.opt-btn.sel{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.progress-bar{height:6px;background:var(--gray-l);border-radius:3px;margin:18px 0 6px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:.3s;width:0}
+.progress-text{text-align:center;font-size:.85rem;color:var(--gray)}
+
+.result-panel{margin-top:26px;border-top:1px dashed var(--line);padding-top:24px;text-align:center}
+.score-big{font-size:3.2rem;font-weight:700;color:var(--gold-d);line-height:1.1}
+.score-big small{font-size:1.2rem;color:var(--gray);font-weight:400}
+.level-badge{display:inline-block;margin-top:10px;padding:8px 26px;border-radius:24px;font-size:1.15rem;font-weight:700;letter-spacing:2px}
+.lv-junzi{background:var(--green-l);color:var(--green)}
+.lv-xiaoren{background:var(--red-l);color:var(--red)}
+.lv-mid{background:var(--amber-l);color:var(--amber)}
+.result-desc{margin-top:14px;font-size:.95rem;color:var(--gray);max-width:600px;margin-left:auto;margin-right:auto}
+.dim-scores{display:flex;justify-content:center;gap:26px;margin-top:18px;flex-wrap:wrap}
+.dim-scores .ds{text-align:center}
+.dim-scores .ds .n{font-size:1.4rem;font-weight:700;color:var(--gold-d)}
+.dim-scores .ds .l{font-size:.85rem;color:var(--gray)}
+.warn-box{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--red-l);color:var(--red);font-size:.9rem;display:none}
+.advice-box{margin-top:14px;padding:14px 18px;border-radius:10px;background:var(--green-l);color:var(--green);font-size:.9rem;text-align:left;max-width:620px;margin-left:auto;margin-right:auto;display:none}
+.btn{display:inline-block;margin-top:20px;padding:10px 30px;border:none;border-radius:10px;background:var(--gold);color:#fff;font-family:inherit;font-size:1rem;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--gold-d)}
+.btn-ghost{background:transparent;color:var(--gold-d);border:1.5px solid var(--gold)}
+.btn-ghost:hover{background:var(--amber-l)}
+
+/* ===== 定性三问 ===== */
+.q3-wrap{max-width:760px;margin:0 auto}
+.q3-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+.q3-item h4{font-size:1.05rem;margin-bottom:12px}
+.q3-item h4 .q3-no{color:var(--gold);margin-right:8px}
+.q3-opts{display:flex;gap:12px}
+.q3-opts button{flex:1;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:.95rem;cursor:pointer;transition:.15s;color:var(--gray)}
+.q3-opts button.sel-yes{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.q3-opts button.sel-no{background:var(--red-l);border-color:var(--red);color:var(--red);font-weight:700}
+.q3-result{margin-top:20px;text-align:center;font-size:1.1rem;padding:16px;border-radius:12px;display:none}
+
+/* ===== 五类画像 ===== */
+.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.type-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 16px;text-align:center;transition:.2s}
+.type-card:hover{border-color:var(--gold-l);transform:translateY(-3px)}
+.type-card .t-emoji{font-size:1.8rem;margin-bottom:8px}
+.type-card h4{font-size:1.05rem;margin-bottom:6px}
+.type-card .t-koujue{font-size:.8rem;color:var(--gold-d);margin-bottom:8px;font-style:italic}
+.type-card p{font-size:.82rem;color:var(--gray);text-align:left}
+.type-card .t-ex{margin-top:8px;font-size:.78rem;color:var(--gray-l);border-top:1px dashed var(--line);padding-top:6px}
+
+/* ===== 分数段表 ===== */
+table.score-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+table.score-table th{background:var(--gold);color:#fff;padding:12px 14px;font-size:.92rem;font-weight:700;text-align:left}
+table.score-table td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+table.score-table tr:last-child td{border-bottom:none}
+table.score-table tr:hover td{background:var(--amber-l)}
+.table-note{margin-top:10px;font-size:.85rem;color:var(--gray)}
+
+footer{text-align:center;padding:40px 20px;color:var(--gray);font-size:.9rem;border-top:1px solid var(--line);margin-top:40px}
+footer .f-motto{color:var(--gold-d);margin-bottom:8px;letter-spacing:2px}
+
+@media(max-width:640px){
+  header h1{font-size:1.9rem}
+  .nav-inner{flex-direction:column;gap:10px}
+  .tool-wrap{padding:24px 16px}
+  .opts{gap:5px}
+  .opt-btn{min-width:44px;font-size:.85rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo"><span>☰</span>君子评估模型</div>
+    <div class="nav-links">
+      <a href="#concept">模型理念</a>
+      <a href="#dims">三维度</a>
+      <a href="#history">历史参照</a>
+      <a href="#quant">定量评估</a>
+      <a href="#qual">定性分类</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <h1>君子<em>评估</em>模型</h1>
+  <p class="sub">从「怎么想 · 怎么说 · 怎么做」三个维度，以历史上君子与小人的言行为参照，<br>帮助普通人认识自我、修养品行。</p>
+  <p class="motto">「君子喻于义，小人喻于利。」—— 《论语·里仁》</p>
+  <div class="badge-row">
+    <div class="badge">定量 <b>100 / 150 分</b> 双量表</div>
+    <div class="badge">定性 <b>三 / 五</b> 种类别</div>
+    <div class="badge">普通人 <b>可上手</b></div>
+    <div class="badge">历史典型 <b>可对照</b></div>
+  </div>
+</header>
+
+<section id="concept">
+  <h2 class="sec-title">模型理念</h2>
+  <div class="divider"></div>
+  <p class="sec-sub">意念是根本，言语是枝叶，行为是果实。三者贯通，方为君子。</p>
+  <div class="dims">
+    <div class="dim-card">
+      <div class="icon">🧠</div>
+      <h3>怎么想 · 意念</h3>
+      <p class="q">心中存的是什么念头？</p>
+      <p>公义还是私欲？仁厚还是嫉妒？正直还是邪曲？独处暗室时，念头是否仍然端正？《中庸》说「君子戒慎乎其所不睹」，慎独是意念修养的功夫。</p>
+      <div class="tags"><span class="tag">诚意正心</span><span class="tag">慎独</span><span class="tag">存心</span></div>
+    </div>
+    <div class="dim-card">
+      <div class="icon">🗣️</div>
+      <h3>怎么说 · 言语</h3>
+      <p class="q">口中说出的是什么话？</p>
+      <p>诚实还是谎言？温和还是刻薄？轻诺还是重诺？「言必信，行必果」，言语是意念的外化，也是行为的先导。「君子欲讷于言而敏于行」。</p>
+      <div class="tags"><span class="tag">谨言</span><span class="tag">言有物</span><span class="tag">讷言敏行</span></div>
+    </div>
+    <div class="dim-card">
+      <div class="icon">🤲</div>
+      <h3>怎么做 · 行为</h3>
+      <p class="q">手上做出的是什么事？</p>
+      <p>道义还是利益？担当还是推诿？恒常还是投机？「知行合一」——真知必能行，不行不足谓之知。行为是意念与言语的最终验证。</p>
+      <div class="tags"><span class="tag">笃行</span><span class="tag">躬行</span><span class="tag">知行合一</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="history" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:none">
+  <div style="max-width:1100px;margin:0 auto">
+    <h2 class="sec-title">历史参照</h2>
+    <div class="divider"></div>
+    <p class="sec-sub">以史为镜，可以知君子；以史为鉴，可以辨小人。</p>
+    <div class="hist-grid">
+      <div class="hist-card">
+        <h4>孔子 <span class="pill pill-junzi">君子·上</span></h4>
+        <p>周游列国知其不可而为之，困于陈蔡而弦歌不辍。意念忧道不忧贫，言语韦编三绝，行为颠沛必于是。</p>
+        <p class="quote">「饭疏食饮水，曲肱而枕之，乐亦在其中矣。」</p>
+      </div>
+      <div class="hist-card">
+        <h4>范仲淹 <span class="pill pill-junzi">君子·上</span></h4>
+        <p>先天下之忧而忧，后天下之乐而乐。庆历新政以身担当，虽贬不悔。存心为公，言行一致，始终如一。</p>
+        <p class="quote">「不以物喜，不以己悲。」</p>
+      </div>
+      <div class="hist-card">
+        <h4>文天祥 <span class="pill pill-junzi">君子·上</span></h4>
+        <p>散尽家资募兵勤王，兵败被俘十九年不屈。狱中作正气歌，临刑拜阙而死。生死之际，见其意念纯粹。</p>
+        <p class="quote">「人生自古谁无死？留取丹心照汗青。」</p>
+      </div>
+      <div class="hist-card">
+        <h4>王阳明 <span class="pill pill-junzi">君子·上</span></h4>
+        <p>龙场悟道，致良知。平定宁王叛乱，事上磨练，三十四岁立志成圣。意念、言语、行为三者贯通不二。</p>
+        <p class="quote">「知行合一」「致良知」</p>
+      </div>
+      <div class="hist-card">
+        <h4>赵高 <span class="pill pill-xiaoren">小人·著</span></h4>
+        <p>秦二世之际，杀李斯、逼始皇之子、指鹿为马以试群臣。言语颠倒黑白，行为蔽主祸国，意念谋逆。</p>
+        <p class="quote">「指鹿为马」——言语蔽聪明，行为覆社稷。</p>
+      </div>
+      <div class="hist-card">
+        <h4>魏忠贤 <span class="pill pill-xiaoren">小人·著</span></h4>
+        <p>目不识丁而掌东厂，遍建生祠颂圣声遍天下。阿谂权贵、残害忠良，言语极尽媚态，行为祸国殃民。</p>
+        <p class="quote">「五虎五彪」——言美而行秽的极致。</p>
+      </div>
+      <div class="hist-card">
+        <h4>祢衡 <span class="pill pill-kuang">狂士</span></h4>
+        <p>才气无双而性气凌人，当众辱骂曹操、黄祖，裸身击鼓。有进取之志，无涵养之功，才高招损。</p>
+        <p class="quote">「孔融_age让于祢衡——狂者进取，狷者有所不为。」</p>
+      </div>
+      <div class="hist-card">
+        <h4>乡愿（画像） <span class="pill pill-junzi">乡愿·近君子</span></h4>
+        <p>处处讨好，不得罪人，同流合污而自鸣清高。似君子而非君子，「乡愿之德，贼夫德也」。</p>
+        <p class="quote">「何以刃？其似而非也。」——孔子斥原壤</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quant">
+  <h2 class="sec-title">定量评估</h2>
+  <div class="divider"></div>
+  <p class="sec-sub">凭真实表现打分，而非期望表现。诚实比高分更重要。</p>
+
+  <div class="tool-wrap">
+    <div class="scale-switch">
+      <button id="btn100" class="active" onclick="switchScale(100)">标准版 · 100 分</button>
+      <button id="btn150" onclick="switchScale(150)">进阶版 · 150 分</button>
+    </div>
+    <p style="text-align:center;font-size:.9rem;color:var(--gray);margin-bottom:20px">
+      每题 1–5 分：1=几乎从不 · 2=很少 · 3=有时 · 4=经常 · 5=总是
+    </p>
+
+    <div id="qContainer"></div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    <p class="progress-text" id="progText">已完成 0 / 12 题</p>
+
+    <div class="result-panel" id="resultPanel" style="display:none">
+      <div class="score-big"><span id="scoreNum">0</span><small> / <span id="scoreMax">60</span> 分</small></div>
+      <div class="level-badge" id="levelBadge"></div>
+      <p class="result-desc" id="resultDesc"></p>
+      <div class="dim-scores">
+        <div class="ds"><div class="n" id="dsA">-</div><div class="l">怎么想</div></div>
+        <div class="ds"><div class="n" id="dsB">-</div><div class="l">怎么说</div></div>
+        <div class="ds"><div class="n" id="dsC">-</div><div class="l">怎么做</div></div>
+      </div>
+      <div class="warn-box" id="warnBox"></div>
+      <div class="advice-box" id="adviceBox"></div>
+      <button class="btn btn-ghost" onclick="resetQuiz()">重新评估</button>
+    </div>
+
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn" id="calcBtn" onclick="calculateScore()" disabled style="opacity:.5">查看评估结果</button>
+    </div>
+  </div>
+
+  <div style="margin-top:36px">
+    <h3 style="text-align:center;margin-bottom:16px;font-size:1.2rem">分数段对照（100 分制）</h3>
+    <table class="score-table">
+      <tr><th>分数段</th><th>等级</th><th>含义</th></tr>
+      <tr><td>85 – 100</td><td><span class="pill pill-junzi">君子（上）</span></td><td>言行高度一致，堪为典范</td></tr>
+      <tr><td>70 – 84</td><td><span class="pill pill-junzi">君子（中）</span></td><td>大体向善，偶有私心杂念</td></tr>
+      <tr><td>55 – 69</td><td><span class="pill" style="background:var(--gray-l);color:var(--gray)">乡愿（近君子）</span></td><td>无大恶但缺担当，和光同尘</td></tr>
+      <tr><td>40 – 54</td><td><span class="pill" style="background:var(--gray-l);color:var(--gray)">凡人（可上可下）</span></td><td>善恶参半，随境而转</td></tr>
+      <tr><td>25 – 39</td><td><span class="pill pill-xiaoren">小人（微）</span></td><td>私心重，言行多有亏欠</td></tr>
+      <tr><td>0 – 24</td><td><span class="pill pill-xiaoren">小人（著）</span></td><td>意念、言语、行为俱失，当痛下针砭</td></tr>
+    </table>
+    <p class="table-note">150 分制：上表分数 ×1.5 即得对应区间（如 85 分 → 128 分）。维度短板规则：任一维度低于该维度满分 40%，最高只能评为「乡愿」。</p>
+  </div>
+</section>
+
+<section id="qual" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:none">
+  <div style="max-width:1100px;margin:0 auto">
+    <h2 class="sec-title">定性分类</h2>
+    <div class="divider"></div>
+    <p class="sec-sub">类别不是终点，而是修行的起点。</p>
+
+    <div class="q3-wrap">
+      <h3 style="text-align:center;margin-bottom:18px;font-size:1.15rem">快速定性三问</h3>
+      <div class="q3-item">
+        <h4><span class="q3-no">问心</span>半夜回想所做之事，可敢自欺？</h4>
+        <div class="q3-opts">
+          <button onclick="q3Answer(1,true)" id="q3y1">坦然无愧</button>
+          <button onclick="q3Answer(1,false)" id="q3n1">心中有愧</button>
+        </div>
+      </div>
+      <div class="q3-item">
+        <h4><span class="q3-no">问言</span>说过的话，敢不敢当众重读一遍？</h4>
+        <div class="q3-opts">
+          <button onclick="q3Answer(2,true)" id="q3y2">敢，言出至诚</button>
+          <button onclick="q3Answer(2,false)" id="q3n2">不敢，多有修饰</button>
+        </div>
+      </div>
+      <div class="q3-item">
+        <h4><span class="q3-no">问行</span>无人看见的事，做不做？</h4>
+        <div class="q3-opts">
+          <button onclick="q3Answer(3,true)" id="q3y3">做，人前人后一样</button>
+          <button onclick="q3Answer(3,false)" id="q3n3">不做，人走灯灭</button>
+        </div>
+      </div>
+      <div class="q3-result" id="q3Result"></div>
+    </div>
+
+    <h3 style="text-align:center;margin:36px 0 18px;font-size:1.15rem">五种类别画像</h3>
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="t-emoji">🏛️</div>
+        <h4>君子</h4>
+        <p class="t-koujue">君子喻于义</p>
+        <p>存心仁义、言出至诚、行必有果。穷达不改其守，患难不见其移。</p>
+        <p class="t-ex">典型：孔子、范仲淹、文天祥</p>
+      </div>
+      <div class="type-card">
+        <div class="t-emoji">🎭</div>
+        <h4>乡愿</h4>
+        <p class="t-koujue">乡愿之德，贼夫德也</p>
+        <p>处处讨好、不得罪人、无原则的好好先生。同流合污而自鸣清高。</p>
+        <p class="t-ex">典型：原壤（孔子斥）、烂好人</p>
+      </div>
+      <div class="type-card">
+        <div class="t-emoji">⚔️</div>
+        <h4>狂士</h4>
+        <p class="t-koujue">狂者进取</p>
+        <p>有才气、有锋芒、急于有为，但言行过激、不免偏执，才高招损。</p>
+        <p class="t-ex">典型：祢衡、杨修</p>
+      </div>
+      <div class="type-card">
+        <div class="t-emoji">🌊</div>
+        <h4>凡夫</h4>
+        <p class="t-koujue">凡人随境转</p>
+        <p>无大善亦无大恶，随波逐流，境转心转。可上可下，修行正因。</p>
+        <p class="t-ex">典型：芸芸众生、你我</p>
+      </div>
+      <div class="type-card">
+        <div class="t-emoji">🕳️</div>
+        <h4>小人</h4>
+        <p class="t-koujue">小人喻于利</p>
+        <p>利在前义在后、言美行秽、当面一套背后一套。意念谄邪，行为奸恶。</p>
+        <p class="t-ex">典型：赵高、魏忠贤</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="f-motto">「君子进德修业。忠信，所以进德也；修辞立其诚，所以居业也。」—— 《周易·乾卦》</p>
+  <p>君子评估模型 · 自省工具，非审判他人的武器 · 本页无依赖，纯前端实现</p>
+</footer>
+
+<script>
+/* ================= 定量评估 ================= */
+const DIMS = {
+  A: { icon: '🧠', name: '怎么想 · 意念', hint: '心中的念头：公义还是私欲？', qs: [
+    { t: '遇到利益分配时，首先考虑公义还是私利', d: '1分=总是先算计自己多得 · 5分=总是先想是否公平合理' },
+    { t: '看到别人成功时，内心真实感受', d: '1分=嫉妒不甘甚至希望其失败 · 5分=由衷高兴并愿意学习' },
+    { t: '独处无人看见时，是否仍约束自己的念头', d: '1分=放纵杂念怨天尤人 · 5分=人前人后一个样，慎独' },
+    { t: '对曾经伤害过自己的人，内心态度', d: '1分=记恨盼其倒霉 · 5分=释怀或至少不诅咒' }
+  ]},
+  B: { icon: '🗣️', name: '怎么说 · 言语', hint: '口中的话语：诚实还是虚伪？', qs: [
+    { t: '说错话或做错事被指出时', d: '1分=强辩找借口迁怒他人 · 5分=坦然承认并改正' },
+    { t: '背后谈论他人时', d: '1分=议论长短传闲话贬低 · 5分=不议人非，维护他人名誉' },
+    { t: '对承诺过的事情', d: '1分=轻易许诺常反悔 · 5分=谨慎许诺、言出必行' },
+    { t: '表达不同意见时', d: '1分=讽刺攻击人身评价 · 5分=对事不对人，温和坚定' }
+  ]},
+  C: { icon: '🤲', name: '怎么做 · 行为', hint: '手上的行动：道义还是利益？', qs: [
+    { t: '发现别人犯错（如同事失误、朋友走偏）', d: '1分=视而不见或落井下石 · 5分=视情况善意提醒或默默承担' },
+    { t: '面对超出自己能力的正当求助', d: '1分=能躲就躲怕惹麻烦 · 5分=量力而行，尽力相助' },
+    { t: '做的事情对自己不利但正确时', d: '1分=放弃找理由 · 5分=坚持做对的事' },
+    { t: '长期习惯（守时、整洁、锻炼、学习）', d: '1分=三分钟热度随环境改变 · 5分=久久为功，有恒常有' }
+  ]}
+};
+
+/* 进阶版情境题（150 分制附加） */
+const ADV = {
+  A: { t: '金钱与诚信冲突时（如说真话会损失利益）', d: '1分=选择隐瞒 · 5分=宁可受损也守诚信' },
+  B: { t: '权力或权威面前，是否敢说真话', d: '1分=迎合附和 · 5分=委婉但坚持真理' },
+  C: { t: '公共利益与个人便利冲突时（如排队、环保、规则）', d: '1分=只顾自己方便 · 5分=带头维护公义' }
+};
+
+let answers = {};   // {A1:3, B2:4, ...}
+let scale = 100;
+
+function renderQuestions() {
+  const c = document.getElementById('qContainer');
+  let html = '';
+  for (const k of ['A','B','C']) {
+    const d = DIMS[k];
+    html += `<div class="dim-block"><h4><span class="d-icon">${d.icon}</span>${d.name}</h4><p class="d-hint">${d.hint}</p>`;
+    d.qs.forEach((q, i) => {
+      const id = k + (i + 1);
+      html += `<div class="q-item">
+        <p class="q-text"><span class="q-no">${id}</span>${q.t}</p>
+        <p class="q-desc">${q.d}</p>
+        <div class="opts">`;
+      for (let s = 1; s <= 5; s++) {
+        html += `<button class="opt-btn" data-id="${id}" data-v="${s}" onclick="pick(this)">${s}分</button>`;
+      }
+      html += `</div></div>`;
+    });
+    /* 进阶版附加题 */
+    if (scale === 150) {
+      const a = ADV[k];
+      html += `<div class="q-item">
+        <p class="q-text"><span class="q-no">${k}5</span>${a.t}</p>
+        <p class="q-desc">${a.d}</p>
+        <div class="opts">`;
+      for (let s = 1; s <= 5; s++) {
+        html += `<button class="opt-btn" data-id="${k}5" data-v="${s}" onclick="pick(this)">${s}分</button>`;
+      }
+      html += `</div></div>`;
+    }
+    html += `</div>`;
+  }
+  c.innerHTML = html;
+  answers = {};
+  updateProgress();
+  hideResult();
+}
+
+function pick(btn) {
+  const id = btn.dataset.id, v = btn.dataset.v;
+  answers[id] = parseInt(v);
+  /* 同题其他按钮取消选中 */
+  document.querySelectorAll(`.opt-btn[data-id="${id}"]`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  updateProgress();
+}
+
+function totalQs() { return scale === 150 ? 15 : 12; }
+
+function updateProgress() {
+  const done = Object.keys(answers).length, total = totalQs();
+  document.getElementById('progFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progText').textContent = `已完成 ${done} / ${total} 题`;
+  const btn = document.getElementById('calcBtn');
+  if (done === total) { btn.disabled = false; btn.style.opacity = '1'; }
+  else { btn.disabled = true; btn.style.opacity = '.5'; }
+}
+
+function dimScore(k) {
+  let sum = 0, n = 0;
+  const ids = scale === 150 ? [k+'1', k+'2', k+'3', k+'4', k+'5'] : [k+'1', k+'2', k+'3', k+'4'];
+  for (const id of ids) { if (answers[id] !== undefined) { sum += answers[id]; n++; } }
+  return { sum, n, avg: n ? sum / n : 0, full: n * 5 };
+}
+
+function calcTotal() {
+  let sum = 0, count = 0;
+  for (const k in answers) { sum += answers[k]; count++; }
+  return sum;
+}
+
+function toHundred(raw, total) { return raw / (total * 5) * 100; }
+
+function levelOf(h) {
+  if (h >= 85) return { name: '君子（上）', cls: 'lv-junzi', desc: '言行高度一致，念念自觉、言出至诚、行必有果，堪为典范。' };
+  if (h >= 70) return { name: '君子（中）', cls: 'lv-junzi', desc: '大体向善，偶有私心杂念。保持省察，进德修业可期。' };
+  if (h >= 55) return { name: '乡愿（近君子）', cls: 'lv-mid', desc: '无大恶但缺担当，好好先生作风。当思「乡愿之德，贼夫德也」，培养原则与勇气。' };
+  if (h >= 40) return { name: '凡人（可上可下）', cls: 'lv-mid', desc: '善恶参半，随境而转。这是大多数人的常态——修行正因，全在自觉。' };
+  if (h >= 25) return { name: '小人（微）', cls: 'lv-xiaoren', desc: '私心较重，言行多有亏欠。当猛省：意念、言语、行为，哪一处先失守？' };
+  return { name: '小人（著）', cls: 'lv-xiaoren', desc: '意念、言语、行为俱失。不必绝望——知耻而后勇，放下屠刀，立地成佛。' };
+}
+
+function calculateScore() {
+  const raw = calcTotal();
+  const h = Math.round(toHundred(raw, totalQs()));
+  const a = dimScore('A'), b = dimScore('B'), c = dimScore('C');
+  const lv = levelOf(h);
+
+  document.getElementById('scoreNum').textContent = h;
+  document.getElementById('scoreMax').textContent = scale === 150 ? '150' : '100';
+  const badge = document.getElementById('levelBadge');
+  badge.textContent = lv.name;
+  badge.className = 'level-badge ' + lv.cls;
+  document.getElementById('resultDesc').textContent = lv.desc;
+  document.getElementById('dsA').textContent = `${a.avg.toFixed(1)} / 5`;
+  document.getElementById('dsB').textContent = `${b.avg.toFixed(1)} / 5`;
+  document.getElementById('dsC').textContent = `${c.avg.toFixed(1)} / 5`;
+
+  /* 维度短板检查：任一维度平均低于 2 分 */
+  const short = [];
+  if (a.avg < 2) short.push('意念');
+  if (b.avg < 2) short.push('言语');
+  if (c.avg < 2) short.push('行为');
+
+  const warn = document.getElementById('warnBox');
+  if (short.length) {
+    warn.style.display = 'block';
+    warn.textContent = `⚠ 维度短板警示：「${short.join('、')}」维度低于平均 2 分。无论总分高低，最高只能评为「乡愿」——意念不正而谈君子是伪君子，言语漂亮而行为苟且是两面人。三维度须平衡。`;
+  } else warn.style.display = 'none';
+
+  /* 改进建议：找最低维度 */
+  const adv = document.getElementById('adviceBox');
+  const dimsArr = [['怎么想', a.avg], ['怎么说', b.avg], ['怎么做', c.avg]].sort((x, y) => x[1] - y[1]);
+  const low = dimsArr[0];
+  const adviceMap = {
+    '怎么想': '建议从「慎独」入手：每日睡前反省三个念头——有没有嫉妒？有没有算计？有没有怨恨？记下最强烈的那个，明日刻意转念。',
+    '怎么说': '建议从「讷言」入手：每天少说一句议论他人的话，少做一个未想清楚的承诺。开口前自问：真实吗？必要吗？善意吗？',
+    '怎么做': '建议从「有恒」入手：选一个微小的正确习惯（如守时、整理、每日读一页书），坚持 30 天不中断。行为上的一小步，是意念与言语的一大步。'
+  };
+  adv.style.display = 'block';
+  adv.innerHTML = `<b>改进建议（最弱维度：${low[0]}，平均 ${low[1].toFixed(1)}/5）</b><br>${adviceMap[low[0]]}`;
+
+  document.getElementById('resultPanel').style.display = 'block';
+  document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hideResult() { document.getElementById('resultPanel').style.display = 'none'; }
+
+function resetQuiz() { renderQuestions(); }
+
+function switchScale(s) {
+  scale = s;
+  document.getElementById('btn100').classList.toggle('active', s === 100);
+  document.getElementById('btn150').classList.toggle('active', s === 150);
+  renderQuestions();
+}
+
+renderQuestions();
+
+/* ================= 定性三问 ================= */
+const q3 = { 1: null, 2: null, 3: null };
+function q3Answer(i, val) {
+  q3[i] = val;
+  document.getElementById('q3y' + i).className = val ? 'sel-yes' : '';
+  document.getElementById('q3n' + i).className = val ? '' : 'sel-no';
+  /* 全部作答后给结果 */
+  if (q3[1] !== null && q3[2] !== null && q3[3] !== null) {
+    const yes = [q3[1], q3[2], q3[3]].filter(Boolean).length;
+    const r = document.getElementById('q3Result');
+    r.style.display = 'block';
+    if (yes === 3) {
+      r.className = 'q3-result lv-junzi';
+      r.innerHTML = '🏛️ <b>三问皆坦然 → 君子之资</b><br>「君子泰而不骄」——保持这份坦荡，进德修业不息。';
+    } else if (yes === 2) {
+      r.className = 'q3-result lv-mid';
+      r.innerHTML = '🌊 <b>两问坦然一问有愧 → 凡夫可修</b><br>有愧的那一问，正是你用功的起点。补上它，便是君子。';
+    } else if (yes === 1) {
+      r.className = 'q3-result lv-mid';
+      r.innerHTML = '🎭 <b>一问坦然两问有愧 → 需猛省</b><br>仅存的一点良知是火种。从最惭愧的那一问开始，诚其意、谨其言、笃其行。';
+    } else {
+      r.className = 'q3-result lv-xiaoren';
+      r.innerHTML = '🕳️ <b>三问皆有愧 → 小人当省</b><br>「知耻近乎勇」——此刻的羞愧，正是转变的开端。先做到一件事不欺人，再谈其余。';
+    }
+    r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+</script>
+</body>
+</html>
